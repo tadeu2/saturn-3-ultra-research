@@ -1,0 +1,6 @@
+*.bin
+*.ubifs
+*.zip
+*.es
+*.goo
+firmware/
