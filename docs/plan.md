@@ -10,6 +10,8 @@ No se pasa de fase sin que la anterior funcione en una impresora real.
 
 ## Requisitos de seguridad
 
+Detalle en el [plan de instalación y recuperación](instalacion-y-recuperacion.md).
+
 - El módulo se desactiva solo si el firmware no es exactamente el esperado.
 - Interruptor para arrancar con el comportamiento original.
 - No se modifica el arranque de la impresora.

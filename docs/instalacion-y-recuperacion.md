@@ -1,0 +1,112 @@
+# Plan de instalación y recuperación
+
+Para probar el [observador](observador.md) en una Saturn 3 Ultra con firmware V1.6.0.
+
+> **Es un plan, no una guía para instalar.** Todavía no existe ningún archivo instalable y ningún
+> paso se ha ensayado. Ningún método garantiza recuperar una impresora dañada.
+
+## Qué se sabe del arranque
+
+Leído en el firmware oficial V1.6.0:
+
+- El cargador de arranque (U-Boot) sabe instalar `ChituUpgrade.bin` desde un USB.
+- **No comprueba si el archivo se leyó bien.** Los códigos de control existen, pero la verificación
+  está desactivada (`CONFIG_UPGRADE_CRC_CHECK disable,skip CRC`). Un USB defectuoso puede grabar datos corruptos.
+- El archivo oficial reescribe **todo**, incluido el propio cargador. Es la parte más delicada.
+- El programa de impresión está en una partición aparte, `customer`, y se inicia desde `app0.sh`.
+
+La documentación de OrbitOS dice que en la Saturn 4 Ultra el cargador mira el USB en cada
+encendido. El de la 3 Ultra contiene los mismos textos, pero **no está confirmado** que actúe igual.
+
+## Qué se modificaría
+
+| Parte | ¿Se toca? |
+|---|---|
+| Cargador de arranque, núcleo y sistema | No |
+| Ajustes de la impresora (`appconfigs`, `parameter`) | No |
+| `chitu` | No |
+| `customer` | Sí: se añade la biblioteca y se cambia `app0.sh` |
+
+La partición `customer` se graba entera, aunque solo cambien esos dos archivos.
+
+### Un solo intento
+
+`app0.sh` usaría una marca de un solo uso:
+
+1. Si no hay marca, arranca `chitu` como siempre.
+2. Si la hay, la **borra primero**, confirma que se ha borrado y arranca con el observador.
+3. Si algo falla, basta con apagar y encender: ya no hay marca y arranca sin el módulo.
+
+Esto protege de un fallo del módulo, no de una grabación defectuosa.
+
+## Antes de empezar
+
+No se continúa si falta algo:
+
+- [ ] La pantalla indica V1.6.0.
+- [ ] Fotos de la placa revisadas y revisión identificada.
+- [ ] Puntos GND, TX y RX localizados y **voltaje medido**.
+- [ ] Mensajes de arranque leídos por el adaptador serie, sin escribir nada.
+- [ ] USB FAT32 con tabla de particiones MBR, probado y sin otros archivos.
+- [ ] Archivo oficial verificado **en el propio USB**, tras expulsarlo y volver a conectarlo.
+- [ ] Imagen de vuelta atrás preparada: solo la partición `customer` original.
+- [ ] Impresora vacía: sin resina, sin vasija y sin plataforma.
+- [ ] Corriente estable, sin riesgo de cortes durante la grabación.
+
+### Huellas del firmware oficial V1.6.0
+
+| Archivo | SHA-256 |
+|---|---|
+| ZIP descargado | `143cbdd9a63b9438416c033de28aaee79f1e20a6565f8bed83bb351cb314c0d8` |
+| `ChituUpgrade.bin` | `34aede921fd032706e69f490d4de3d120da0885a99fed48664499232540b84c2` |
+
+Calculadas sobre la descarga de la web de Elegoo del 29-12-2026. Elegoo no publica huellas con las
+que contrastarlas. Para comprobarlas:
+
+```
+Windows:  Get-FileHash E:\ChituUpgrade.bin
+Linux:    sha256sum /ruta/ChituUpgrade.bin
+macOS:    shasum -a 256 /Volumes/USB/ChituUpgrade.bin
+```
+
+**No dejes `ChituUpgrade.bin` en un USB conectado a la impresora** si no quieres instalarlo.
+
+## Orden de las pruebas
+
+Cada paso debe salir bien antes del siguiente.
+
+1. **Escuchar.** Leer un arranque normal por el puerto serie. No cambia nada.
+2. **Ensayar la vuelta atrás.** Grabar la partición `customer` original sobre sí misma. Prueba el
+   método sin introducir código nuevo.
+3. **Observador sin imprimir.** Un arranque, comprobar pantalla y menús, y apagar.
+4. **Segundo arranque.** Confirmar que vuelve a iniciar sin el módulo.
+5. **Impresión en vacío,** con la luz UV tapada, sin resina y revisando antes que Z no pueda chocar.
+6. **Recoger el registro** y compararlo con la simulación.
+
+El paso 2 ya graba en la impresora: es el primero con riesgo real.
+
+## Si algo falla
+
+| Síntoma | Qué hacer |
+|---|---|
+| Arranca, pero algo va mal | Apagar y encender: arranca sin el módulo |
+| Se queda en el logotipo | Leer el puerto serie. Después, imagen de vuelta atrás por USB |
+| Pantalla negra, hay mensajes por el puerto serie | El cargador vive: guardar los mensajes y probar la vuelta atrás |
+| Lo anterior no funciona | Firmware oficial completo, verificado. Último recurso: reescribe el cargador |
+| Ni pantalla ni mensajes | Revisar conexiones. Puede haberse dañado el cargador: haría falta un programador externo o cambiar la placa |
+
+No desconectar durante una grabación. No repetir intentos a ciegas: guardar antes los mensajes.
+
+## Cuándo parar
+
+- El voltaje del puerto serie no es de 3,3 V.
+- Los mensajes o la placa no coinciden con lo esperado.
+- Falla el paso 2.
+- Ruido raro del eje Z, olor, calor excesivo o luz UV encendida cuando no toca.
+
+## Por resolver
+
+- Confirmar en qué momento mira el USB esta impresora.
+- Preparar y revisar la imagen que solo graba `customer`.
+- Decidir cómo sacar el registro, que se pierde al apagar.
+- Saber si hay varias revisiones de placa con la V1.6.0.
