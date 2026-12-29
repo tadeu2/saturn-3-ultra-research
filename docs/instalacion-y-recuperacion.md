@@ -35,13 +35,15 @@ La partición `customer` se graba entera, aunque solo cambien esos dos archivos.
 
 ### Un solo intento
 
-`app0.sh` usaría una marca de un solo uso:
+[`app0.sh`](../arranque/app0.sh) usa una marca de un solo uso:
 
 1. Si no hay marca, arranca `chitu` como siempre.
 2. Si la hay, la **borra primero**, confirma que se ha borrado y arranca con el observador.
 3. Si algo falla, basta con apagar y encender: ya no hay marca y arranca sin el módulo.
 
-Esto protege de un fallo del módulo, no de una grabación defectuosa.
+Esto protege de un fallo del módulo, no de una grabación defectuosa. Si la marca no se puede borrar, o
+falta el módulo, arranca como siempre. Probado con el intérprete de órdenes real del firmware, pero no
+en la impresora: falta confirmar allí que `customer` admite escritura y que el borrado resiste un apagado.
 
 ## Imagen de vuelta atrás
 
@@ -149,6 +151,12 @@ No desconectar durante una grabación. No repetir intentos a ciegas: guardar ant
 ## Por resolver
 
 - Confirmar con los mensajes de arranque que la impresora se comporta como el cargador emulado.
-- Identificar la placa. Una foto de tienda parece indicar 3DS005 V1.0.4, sin confirmar.
+- Confirmar la placa abriendo la impresora. Las tiendas venden dos distintas:
+  - [3DS005 V1.0.4](https://www.123-3d.co.uk/products/elegoo-saturn-3-ultra-mainboard), como «Saturn 3 Ultra».
+    Es la que encaja: tiene Wi-Fi y conector de alimentación automática, como espera el firmware.
+  - [3DS007 V1.0.0](https://www.makerlab-electronics.com/products/elegoo-saturn-3-3-ultra-mainboard-20-111-0055),
+    como «Saturn 3 / 3 Ultra». No encaja: parece llevar un microcontrolador y no se ve Wi-Fi.
+    Probablemente sea la de la Saturn 3 normal.
+- Localizar el puerto serie en la 3DS005: las fotos no permiten leer las etiquetas de sus pines.
 - Decidir cómo sacar el registro, que se pierde al apagar.
 - Saber si hay varias revisiones de placa con la V1.6.0.

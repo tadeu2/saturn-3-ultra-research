@@ -41,13 +41,13 @@ Un programa que imita a `chitu` envía imágenes y enciende la luz. Se comprueba
 
 Con la glibc 2.28 extraída del firmware V1.6.0 pasan las mismas pruebas. También se ha comprobado,
 sin ejecutarlo, que todas las funciones que necesita existen en las 51 bibliotecas que carga el
-`chitu` real.
+`chitu` real, y que el enlazador de la impresora une ambos sin errores (`ld.so --list`).
 
 ## Sin comprobar
 
 - Funcionamiento con el `chitu` auténtico y con el hardware.
 - Cuánto tiempo añade a cada llamada en la impresora.
-- Cómo cargarlo y cómo sacar el registro de la impresora.
+- Cómo sacar el registro de la impresora. La carga está resuelta con el [arranque de un solo intento](instalacion-y-recuperacion.md#un-solo-intento).
 
 ## Leer el registro
 
