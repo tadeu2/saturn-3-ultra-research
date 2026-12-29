@@ -1,6 +1,6 @@
 # Plan de trabajo
 
-1. **Análisis en PC.** Localizar el ciclo de exposición y el formato de imagen. Sin riesgo para la impresora.
+1. **Análisis en PC.** Localizar el ciclo de exposición y el formato de imagen. Sin riesgo para la impresora. **Hecho:** ver [análisis](analisis-v1.6.0.md).
 2. **Observador.** Módulo que solo registra memoria, sensor y tiempos por capa. No cambia nada.
 3. **Test de resina.** Zonas con distinta exposición, etiquetadas.
 4. **Funciones de imagen.** Pie de elefante y escala XY.

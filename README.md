@@ -8,7 +8,14 @@ con un enfoque inspirado en [OrbitOS](https://github.com/Patrykvel/Elegoo-Saturn
 > No instales OrbitOS en una Saturn 3 Ultra: está hecho para otros modelos.
 
 - [Análisis de viabilidad](docs/viabilidad.md)
+- [Cómo imprime una capa la V1.6.0](docs/analisis-v1.6.0.md)
 - [Plan de trabajo](docs/plan.md)
+
+## Pruebas
+
+```
+python3 -m unittest discover -s tests
+```
 
 ## Normas del repositorio
 

@@ -4,3 +4,4 @@
 *.es
 *.goo
 firmware/
+__pycache__/

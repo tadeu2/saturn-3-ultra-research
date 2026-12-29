@@ -34,11 +34,11 @@ La memoria disponible es la mitad.
 | Función | Viabilidad | Necesita |
 |---|---|---|
 | Panel web integrado | Probable | Caber en memoria |
-| Test de resina multiexposición | Posible | Entender el envío de imagen y el ciclo de exposición |
-| Compensación de pie de elefante | Posible | Entender el formato de imagen |
-| Escala XY | Posible | Entender el formato de imagen |
+| Test de resina multiexposición | **Realista** ([análisis](analisis-v1.6.0.md)) | Probar el cambio de imagen a mitad de capa |
+| Compensación de pie de elefante | Posible | Formato de imagen ya conocido; falta medir el coste de cálculo |
+| Escala XY | Posible | Igual que la anterior |
 | Perfiles de resina, ajuste de exposición en curso | Posible | Localizar las estructuras internas |
-| Esperas dinámicas y telemetría de fuerza | Desconocida | Que la placa lleve el sensor |
+| Esperas dinámicas y telemetría de fuerza | Improbable | Un sensor que la V1.6.0 parece no usar |
 | Basculación | No | Un motor que no aparece en la configuración |
 
 El programa ya calcula por capa la exposición, la elevación, la bajada y las esperas.
@@ -48,6 +48,6 @@ Es el punto de partida para el test de resina.
 
 - Si la V1.6.0 acepta una imagen modificada en una impresora real. Hay un
   [precedente con la V1.5.0](https://github.com/weashadow/UltraFirmwareToolkit/releases).
-- Si la placa monta el sensor CS1237. El firmware incluye su controlador, pero eso no lo demuestra.
+- Si la placa monta el sensor CS1237. El firmware incluye su código, pero no se ha encontrado nada que lo llame.
 - Cuánta memoria queda libre durante una impresión.
 - Si existen varias revisiones de placa de la Saturn 3 Ultra.
