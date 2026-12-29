@@ -10,13 +10,17 @@ Para probar el [observador](observador.md) en una Saturn 3 Ultra con firmware V1
 Leído en el firmware oficial V1.6.0:
 
 - El cargador de arranque (U-Boot) sabe instalar `ChituUpgrade.bin` desde un USB.
-- **No comprueba si el archivo se leyó bien.** Los códigos de control existen, pero la verificación
-  está desactivada (`CONFIG_UPGRADE_CRC_CHECK disable,skip CRC`). Un USB defectuoso puede grabar datos corruptos.
-- El archivo oficial reescribe **todo**, incluido el propio cargador. Es la parte más delicada.
+- **No comprueba si el archivo oficial se leyó bien.** El guion usa la orden `crccheck`, pero en esta
+  impresora solo muestra `skip CRC` y responde que todo va bien. Un USB defectuoso puede grabar datos corruptos.
+- **Mira el USB en cada encendido** y, si encuentra `ChituUpgrade.bin`, lo instala sin preguntar. Solo se
+  salta el arranque inmediatamente posterior a una actualización completada.
+- Si una orden del guion falla, se detiene ahí y lo vuelve a intentar en el siguiente encendido.
+- El archivo oficial reescribe **todo**, incluido el propio cargador, que es la parte más delicada.
+  También borra los ajustes de la impresora.
 - El programa de impresión está en una partición aparte, `customer`, y se inicia desde `app0.sh`.
 
-La documentación de OrbitOS dice que en la Saturn 4 Ultra el cargador mira el USB en cada
-encendido. El de la 3 Ultra contiene los mismos textos, pero **no está confirmado** que actúe igual.
+Está leído en el código del cargador, no observado en una impresora. La consecuencia es buena: mientras
+el cargador siga intacto, un fallo en `customer` debería poder repararse por USB.
 
 ## Qué se modificaría
 
@@ -38,6 +42,43 @@ La partición `customer` se graba entera, aunque solo cambien esos dos archivos.
 3. Si algo falla, basta con apagar y encender: ya no hay marca y arranca sin el módulo.
 
 Esto protege de un fallo del módulo, no de una grabación defectuosa.
+
+## Imagen de vuelta atrás
+
+`tools/imagen_vuelta_atras.py` la prepara a partir del archivo oficial. Solo contiene la partición
+`customer` original y no se publica, porque es firmware de Elegoo.
+
+```
+python3 tools/imagen_vuelta_atras.py oficial/ChituUpgrade.bin vuelta/ChituUpgrade.bin
+python3 tools/imagen_vuelta_atras.py oficial/ChituUpgrade.bin E:/ChituUpgrade.bin --comprobar
+```
+
+La segunda orden revisa la copia del USB. SHA-256 esperado:
+`28b529f84a60844e6ed8da32d2d30d1d6bf174cd44cef5210058477277d3351a`
+
+A diferencia del oficial, comprueba todo **antes de grabar nada** y repite la comprobación antes de
+cada escritura, con las órdenes `crc32` y `cmp` del propio cargador.
+
+### Cómo se ha probado
+
+`tools/emular_arranque.py` ejecuta en el PC el cargador auténtico, extraído del archivo oficial. El USB
+y la memoria son simulados.
+
+| Caso | Resultado |
+|---|---|
+| Imagen correcta | Graba solo `customer`, con el contenido original |
+| Cualquiera de las dos partes dañada | Se detiene sin grabar |
+| Archivo cortado | Se detiene sin grabar |
+| Lectura que falla solo la segunda vez | Se detiene sin grabar |
+| Archivo **oficial** dañado | Lo graba igualmente |
+
+No cubre la escritura real en la memoria, un corte de luz ni un USB que falle entre las dos partes.
+En esos casos `customer` quedaría incompleta y habría que repetir la grabación.
+
+```
+pip install unicorn
+SATURN_FIRMWARE=oficial/ChituUpgrade.bin python3 -m unittest tests.test_vuelta_atras
+```
 
 ## Antes de empezar
 
@@ -69,7 +110,8 @@ Linux:    sha256sum /ruta/ChituUpgrade.bin
 macOS:    shasum -a 256 /Volumes/USB/ChituUpgrade.bin
 ```
 
-**No dejes `ChituUpgrade.bin` en un USB conectado a la impresora** si no quieres instalarlo.
+**No dejes `ChituUpgrade.bin` en un USB conectado a la impresora.** Se instalaría al encenderla. Tras una
+grabación, retira el USB cuando la impresora haya arrancado.
 
 ## Orden de las pruebas
 
@@ -92,7 +134,7 @@ El paso 2 ya graba en la impresora: es el primero con riesgo real.
 | Arranca, pero algo va mal | Apagar y encender: arranca sin el módulo |
 | Se queda en el logotipo | Leer el puerto serie. Después, imagen de vuelta atrás por USB |
 | Pantalla negra, hay mensajes por el puerto serie | El cargador vive: guardar los mensajes y probar la vuelta atrás |
-| Lo anterior no funciona | Firmware oficial completo, verificado. Último recurso: reescribe el cargador |
+| Lo anterior no funciona | Firmware oficial completo, verificado. Último recurso: reescribe el cargador y borra los ajustes |
 | Ni pantalla ni mensajes | Revisar conexiones. Puede haberse dañado el cargador: haría falta un programador externo o cambiar la placa |
 
 No desconectar durante una grabación. No repetir intentos a ciegas: guardar antes los mensajes.
@@ -106,7 +148,7 @@ No desconectar durante una grabación. No repetir intentos a ciegas: guardar ant
 
 ## Por resolver
 
-- Confirmar en qué momento mira el USB esta impresora.
-- Preparar y revisar la imagen que solo graba `customer`.
+- Confirmar con los mensajes de arranque que la impresora se comporta como el cargador emulado.
+- Identificar la placa. Una foto de tienda parece indicar 3DS005 V1.0.4, sin confirmar.
 - Decidir cómo sacar el registro, que se pierde al apagar.
 - Saber si hay varias revisiones de placa con la V1.6.0.
