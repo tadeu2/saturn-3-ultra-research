@@ -101,7 +101,7 @@ int main(int argc, char **argv)
     fclose(f);
     memcpy(orig, d, n);
 
-    struct tr_placa p = {&s, imagen, luz, ahora, esperar, parar};
+    struct tr_placa p = {&s, imagen, luz, ahora, esperar, parar, 0};
     struct tr_informe inf;
     int r = tr_capa(&a, &p, d, n, w, n + TR_EXTRA, ind, &inf);
 

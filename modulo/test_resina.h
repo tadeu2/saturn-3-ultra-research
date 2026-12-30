@@ -34,6 +34,7 @@ struct tr_placa {
     uint64_t (*ahora_us)(void *ctx);
     void (*esperar_us)(void *ctx, uint64_t us);
     int (*parar)(void *ctx);                                   /* distinto de 0 = detener */
+    int mostrada;                                              /* la capa completa ya está en la pantalla */
 };
 
 struct tr_informe {

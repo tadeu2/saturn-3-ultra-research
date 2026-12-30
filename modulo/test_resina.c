@@ -135,12 +135,14 @@ int tr_capa(const struct tr_ajustes *a, const struct tr_placa *p, uint8_t *datos
             r = TR_PARADO;
             break;
         }
-        size_t m = recortar(a->zonas, datos, n, indice, activas[k], trabajo);
-        if (trabajo[0] == 0xFC)
-            trabajo[0] = 0x00;
-        if (p->imagen(p->ctx, trabajo, m) != 0) {
-            r = TR_ENVIO;
-            break;
+        if (k > 0 || !p->mostrada) {   /* en el primer paso la imagen es la original */
+            size_t m = recortar(a->zonas, datos, n, indice, activas[k], trabajo);
+            if (trabajo[0] == 0xFC)
+                trabajo[0] = 0x00;
+            if (p->imagen(p->ctx, trabajo, m) != 0) {
+                r = TR_ENVIO;
+                break;
+            }
         }
         /* Se descuenta la luz ya recibida: los retrasos no se acumulan de un paso al siguiente. */
         const uint64_t antes = medido, meta = (uint64_t)(objetivo + 0.5);

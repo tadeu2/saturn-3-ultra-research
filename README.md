@@ -10,7 +10,7 @@ con un enfoque inspirado en [OrbitOS](https://github.com/Patrykvel/Elegoo-Saturn
 - [Análisis de viabilidad](docs/viabilidad.md)
 - [Cómo imprime una capa la V1.6.0](docs/analisis-v1.6.0.md)
 - [Simulación del test de resina](docs/test-de-resina.md)
-- [Módulo del test de resina, en simulación](modulo/README.md)
+- [Módulo del test de resina y su conexión con la impresora, probado solo en PC](modulo/README.md)
 - [Módulo observador](docs/observador.md)
 - [Prueba del USB sin grabar](docs/prueba-usb.md)
 - [El menú de la impresora y la maqueta del test](docs/menu.md)
