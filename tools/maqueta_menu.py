@@ -49,15 +49,15 @@ def segundos(ms):
     return f"{ms / 1000:.2f}".rstrip("0").ljust(3, "0").replace(".", ",") + " s"
 
 
-def placa(h, x, y, w, alto, tiempos, estado=None):
-    """Vista de la plataforma con el tiempo de cada zona, en dos columnas."""
-    filas = (len(tiempos) + 1) // 2
-    aw, ah = (w - 8) // 2, (alto - 8 * (filas - 1)) // filas
+def placa(h, x, y, w, alto, tiempos, letra, terminadas=0, elegida=None):
+    """Vista de la plataforma con el tiempo de cada zona: dos filas, como en modulo/test_resina.c."""
+    cols = len(tiempos) // 2
+    aw, ah = (w - 6 * (cols - 1)) // cols, (alto - 6) // 2
     for i, ms in enumerate(tiempos):
-        hecho = estado is not None and i < estado
-        h.poner(BOTON, x + (i % 2) * (aw + 8), y + (i // 2) * (ah + 8), aw, ah, segundos(ms), radio=6,
-                fondo=CASILLA, color=APAGADO if hecho else BLANCO, letra=22, alinear_texto=CENTRO,
-                borde=APAGADO if hecho else VERDE, borde_ancho=2)
+        hecho = i < terminadas
+        h.poner(BOTON, x + i % cols * (aw + 6), y + i // cols * (ah + 6), aw, ah, segundos(ms)[:-2], radio=6,
+                fondo=VERDE if i == elegida else CASILLA, color=APAGADO if hecho else BLANCO, letra=letra,
+                alinear_texto=CENTRO, borde=APAGADO if hecho else VERDE, borde_ancho=2)
 
 
 def ajustes(inicial_ms=1600, salto_ms=200, zonas=8, luz=100):
@@ -66,16 +66,16 @@ def ajustes(inicial_ms=1600, salto_ms=200, zonas=8, luz=100):
              ("Número de zonas", str(zonas)), ("Potencia de luz", f"{luz} %"))
     for i, (nombre, valor) in enumerate(filas):
         y = 84 + i * 68
-        fila = h.poner(BOTON, 162, y, 356, 60, radio=12, fondo=GRIS)
-        h.poner(TEXTO, 16, 0, texto=nombre, padre=fila, color=BLANCO, letra=20, alinear=IZQUIERDA)
-        h.poner(BOTON, 196, 6, 44, 48, "–", padre=fila, radio=8, fondo=PULSADO, color=BLANCO, letra=26,
+        fila = h.poner(BOTON, 162, y, 342, 60, radio=12, fondo=GRIS)
+        h.poner(TEXTO, 14, 0, texto=nombre, padre=fila, color=BLANCO, letra=20, alinear=IZQUIERDA)
+        h.poner(BOTON, 184, 6, 44, 48, "–", padre=fila, radio=8, fondo=PULSADO, color=BLANCO, letra=26,
                 alinear_texto=CENTRO)
-        h.poner(BOTON, 240, 6, 68, 48, valor, padre=fila, color=BLANCO, letra=20, alinear_texto=CENTRO, fondo=GRIS)
-        h.poner(BOTON, 308, 6, 44, 48, "+", padre=fila, radio=8, fondo=PULSADO, color=BLANCO, letra=26,
+        h.poner(BOTON, 228, 6, 66, 48, valor, padre=fila, color=BLANCO, letra=20, alinear_texto=CENTRO, fondo=GRIS)
+        h.poner(BOTON, 294, 6, 44, 48, "+", padre=fila, radio=8, fondo=PULSADO, color=BLANCO, letra=26,
                 alinear_texto=CENTRO)
-    h.poner(BOTON, 530, 84, 206, 264, radio=12, fondo=GRIS)
-    h.poner(TEXTO, 546, 94, texto="Así quedará la placa", color=APAGADO, letra=18)
-    placa(h, 546, 124, 174, 212, tiempos_de(inicial_ms, salto_ms, zonas))
+    h.poner(BOTON, 512, 84, 224, 264, radio=12, fondo=GRIS)
+    h.poner(TEXTO, 524, 94, texto="Segundos por zona", color=APAGADO, letra=18)
+    placa(h, 522, 126, 204, 212, tiempos_de(inicial_ms, salto_ms, zonas), 18)
     h.poner(BOTON, 162, 364, 574, 64, "Imprimir test", radio=12, fondo=VERDE, color=BLANCO, letra=26,
             alinear_texto=CENTRO)
     return h
@@ -92,8 +92,19 @@ def en_marcha(tiempos, capa=42, capas=100, terminadas=3):
     h.poner(TEXTO, 182, 252, texto=f"{len(tiempos) - terminadas} zonas de {len(tiempos)}", color=BLANCO, letra=28)
     h.poner(TEXTO, 182, 300, texto="Las zonas grises ya han\nterminado en esta capa", color=APAGADO, letra=18)
     h.poner(BOTON, 504, 84, 232, 264, radio=12, fondo=GRIS)
-    placa(h, 520, 100, 200, 232, tiempos, terminadas)
+    placa(h, 514, 94, 212, 244, tiempos, 18, terminadas)
     h.poner(BOTON, 162, 364, 574, 64, "Detener", radio=12, fondo=ROJO, color=BLANCO, letra=26, alinear_texto=CENTRO)
+    return h
+
+
+def resultado(tiempos, elegida=3, nombre="Resina 1", luz=100):
+    h = Hoja()
+    h.poner(TEXTO, 162, 82, texto="Toca la zona que haya salido mejor", color=BLANCO, letra=22)
+    placa(h, 162, 118, 574, 156, tiempos, 26, elegida=elegida)
+    h.poner(BOTON, 162, 286, 574, 62, radio=12, fondo=GRIS)
+    h.poner(TEXTO, 182, 306, texto=f"{nombre}:  {segundos(tiempos[elegida])},  luz {luz} %", color=BLANCO, letra=22)
+    h.poner(BOTON, 162, 364, 574, 64, "Guardar perfil", radio=12, fondo=VERDE, color=BLANCO, letra=26,
+            alinear_texto=CENTRO)
     return h
 
 
@@ -136,12 +147,15 @@ def main():
     dibujar("2-ajustes", "Test de resina", aj.elementos, aj.textos)
     ma = en_marcha(tiempos_de(1600, 200, 8))
     dibujar("3-en-marcha", "Test de resina", ma.elementos, ma.textos, con_volver=False)
+    re = resultado(tiempos_de(1600, 200, 8))
+    dibujar("4-resultado", "Resultado del test", re.elementos, re.textos)
     # Comprueba que las pantallas nuevas caben en el formato del archivo original.
     menu.ventanas[3], menu.ventanas[VENTANA], menu.ventanas[VENTANA + 1] = herr, aj.elementos, ma.elementos
+    menu.ventanas[VENTANA + 2] = re.elementos
     datos = menu.bytes()
     if Menu(datos).bytes() != datos:
         raise SystemExit("error: el menú ampliado no se relee igual")
-    print(f"3 maquetas en {a.salida}; menú ampliado de {len(menu.ventanas)} ventanas releído sin diferencias")
+    print(f"4 maquetas en {a.salida}; menú ampliado de {len(menu.ventanas)} ventanas releído sin diferencias")
 
 
 if __name__ == "__main__":

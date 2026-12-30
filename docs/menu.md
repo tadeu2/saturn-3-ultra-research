@@ -60,6 +60,7 @@ ventana y aparecen superpuestas, y algunos textos los pone el programa.
 1. **Herramientas**: los seis botones pasan a ocupar 80 píxeles de alto y queda sitio para «Test de resina».
 2. **Ajustes**: tiempo inicial, aumento por zona, número de zonas y potencia de luz, con una vista de la placa.
 3. **En marcha**: capa actual, zonas que siguen expuestas y botón de detener.
+4. **Resultado**: se toca la mejor zona y se guarda como perfil de esa resina.
 
-Falta para que funcione: confirmar con el observador cómo se ordenan imagen, luz y eje Z; escribir el módulo; añadir los
+Falta para que funcione: confirmar con el observador cómo se ordenan imagen, luz y eje Z; conectar el [módulo](../modulo/README.md) con el programa; añadir los
 textos y probarlo por fases, primero sin resina.

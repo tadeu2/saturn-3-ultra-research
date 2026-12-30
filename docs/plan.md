@@ -26,6 +26,6 @@ Detalle en el [plan de instalación y recuperación](instalacion-y-recuperacion.
 
 ## Licencias
 
-OrbitOS usa ahora una licencia propia no comercial, con obligaciones de atribución, código
-fuente y cambio de nombre. Antes de reutilizar su código hay que decidir la licencia de este
-repositorio. UVtools es AGPL-3.0.
+Este repositorio usa la **AGPL-3.0**, compatible con UVtools (AGPL-3.0) y con las versiones de OrbitOS publicadas con
+GPL-3.0-or-later, hasta la revisión `dfc378b` incluida. Las posteriores usan licencias propias que no se pueden combinar
+con la AGPL: de ellas no se copia código. Véase [terceros/orbitos](../terceros/orbitos/ORIGEN.md).

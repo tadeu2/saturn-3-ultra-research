@@ -73,7 +73,7 @@ def crear_zonas(tiempos_ms, ancho=ANCHO, alto=ALTO):
     orden = sorted(set(tiempos_ms))
     if any(b - a < SALTO_MIN_MS for a, b in zip(orden, orden[1:])):
         raise ValueError(f"los tiempos deben diferir al menos {SALTO_MIN_MS} ms")
-    filas = 1 if n <= 4 else 2
+    filas = 1 if n < 4 else 2  # mismo reparto que modulo/test_resina.c
     cols = -(-n // filas)
     return [Zona(Rect(ancho * (i % cols) // cols, alto * (i // cols) // filas,
                       ancho * (i % cols + 1) // cols, alto * (i // cols + 1) // filas), t)

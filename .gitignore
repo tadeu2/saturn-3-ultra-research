@@ -6,3 +6,4 @@
 firmware/
 __pycache__/
 observador/salida/
+modulo/salida/

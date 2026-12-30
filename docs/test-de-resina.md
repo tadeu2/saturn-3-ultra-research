@@ -46,8 +46,18 @@ El error se acumula con cada encendido, así que las zonas largas son las más a
 - Varias exposiciones cortas pueden no curar igual que una larga. Debe contrastarse imprimiendo
   la pieza ganadora con una exposición única.
 
+## Qué se sabe de otras impresoras
+
+OrbitOS ya expone por zonas así en la Saturn 4 Ultra. Según las
+[notas de sus autores](https://github.com/Patrykvel/Elegoo-Saturn4Ultra-Mars5Ultra-CFW/blob/dfc378bed16167565e6263d54955fe6c72af8326/docs/exposure_lcd_pipeline.txt),
+en la versión 16K cada cambio de imagen deja la pantalla a oscuras unos 0,6 s. La versión 12K tiene la misma resolución
+que la Saturn 3 Ultra. Su código de zonas lee las tres imágenes de prueba de la V1.6.0. Es un buen indicio, no una
+prueba: la placa y las órdenes de pantalla pueden ser distintas.
+
+El [módulo en C](../modulo/README.md) aplica este mismo método y no acumula los retrasos de un paso al siguiente.
+
 ## Falta comprobar en la impresora
 
-- Que la pantalla acepte otra imagen a mitad de capa y cuánto tarda en estabilizarse.
+- Que esta pantalla acepte otra imagen a mitad de capa y cuánto tarda en estabilizarse.
 - La precisión real del encendido y el apagado de la luz.
 - La orientación: el texto podría salir en espejo.

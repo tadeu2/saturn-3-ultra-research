@@ -46,7 +46,8 @@ class Formato(unittest.TestCase):
 
 class Maqueta(unittest.TestCase):
     def test_todo_cabe_en_pantalla(self):
-        for hoja in (maqueta_menu.ajustes(), maqueta_menu.en_marcha(maqueta_menu.tiempos_de(1600, 200, 8))):
+        for hoja in (maqueta_menu.ajustes(), maqueta_menu.en_marcha(maqueta_menu.tiempos_de(1600, 200, 6)),
+                     maqueta_menu.resultado(maqueta_menu.tiempos_de(1600, 200, 4))):
             for e in hoja.elementos:
                 self.assertLessEqual(e.x + e.ancho, 800)
                 self.assertLessEqual(e.y + e.alto, 480)
