@@ -11,6 +11,7 @@ con un enfoque inspirado en [OrbitOS](https://github.com/Patrykvel/Elegoo-Saturn
 - [Cómo imprime una capa la V1.6.0](docs/analisis-v1.6.0.md)
 - [Simulación del test de resina](docs/test-de-resina.md)
 - [Módulo observador](docs/observador.md)
+- [Prueba del USB sin grabar](docs/prueba-usb.md)
 - [Plan de instalación y recuperación](docs/instalacion-y-recuperacion.md)
 - [Plan de trabajo](docs/plan.md)
 

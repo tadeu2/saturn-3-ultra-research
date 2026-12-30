@@ -14,13 +14,16 @@ BASE, RAM, FIN = 0x23E00000, 0x20000000, 0x28000000
 PILA, GD, MONTON, RETORNO = 0x26000000, 0x26100000, 0x26200000, 0x27000000
 USBSTAR, PRINTF, MALLOC, FREE, GETENV = 0x23E1BAF0, 0x23E145C0, 0x23E14EC4, 0x23E14C98, 0x23E13F74
 # espera, vigilante, teclado y pines de la pantalla
-NADA = (0x23E70D64, 0x23E3102C, 0x23E14684, 0x23E2E3DC, 0x23E2E348)
+# y vaciado de caché
+NADA = (0x23E70D64, 0x23E3102C, 0x23E14684, 0x23E2E3DC, 0x23E2E348, 0x23E004A0)
 TABLA_ORDENES = 0x23EA1EF8
 BSS, FIN_BSS = 0x23EA26DC, 0x24000000  # variables que el cargador pone a cero al arrancar
 # Ajustes que deja grabados el firmware oficial; el pitido se omite porque es hardware.
 ENTORNO = {"UpgradeImage": "ChituUpgrade.bin", "UsbUpgradeImage": "ChituUpgrade.bin", "UpgradeStatus": "0",
            "lcd_backlight_pad": "90", "lcd_backlight_inversion": "0", "rotate_enable": "1", "rotate_mode": "1"}
-REALES = {"crc32", "cmp", "crccheck", "usbstar"}
+# alto, ancho, dirección y giro de la imagen en pantalla
+PANTALLA = {0x23EB8EB0: 800, 0x23EB8EB4: 480, 0x23EB8EB8: 0x24000000, 0x23EB8EC0: 0}
+REALES = {"crc32", "cmp", "crccheck", "usbstar", "bootframebuffer"}
 
 
 def extraer_uboot(oficial):
@@ -111,6 +114,9 @@ class Arranque:
         self.ordenes.append(" ".join(v))
         if nombre == "setenv":
             self.env[v[1]] = " ".join(v[2:])
+        elif nombre == "bootlogo":
+            for a, x in PANTALLA.items():
+                self.m.mem_write(a, struct.pack("<I", x))
         elif nombre == "fatload":
             if v[1:3] != ["usb", "0"] or v[4] != "ChituUpgrade.bin":
                 return 1
@@ -124,6 +130,11 @@ class Arranque:
         elif nombre in ("nand", "writecis") or nombre == "ubi" and v[1] != "part":
             self.grabaciones.append((" ".join(v), None, 0, b""))
         return 0
+
+    def pantalla(self):
+        """Imagen (ancho, alto, píxeles BGRA) que ha dibujado el cargador."""
+        alto, ancho, a, _ = PANTALLA.values()
+        return ancho, alto, bytes(self.m.mem_read(a, ancho * alto * 4))
 
     def usbstar(self):
         m, arm = self.m, self.arm

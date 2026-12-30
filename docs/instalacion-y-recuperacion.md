@@ -87,9 +87,7 @@ SATURN_FIRMWARE=oficial/ChituUpgrade.bin python3 -m unittest tests.test_vuelta_a
 No se continúa si falta algo:
 
 - [ ] La pantalla indica V1.6.0.
-- [ ] Fotos de la placa revisadas y revisión identificada.
-- [ ] Puntos GND, TX y RX localizados y **voltaje medido**.
-- [ ] Mensajes de arranque leídos por el adaptador serie, sin escribir nada.
+- [ ] [Prueba del USB](prueba-usb.md) superada, con `USB_OK` en pantalla.
 - [ ] USB FAT32 con tabla de particiones MBR, probado y sin otros archivos.
 - [ ] Archivo oficial verificado **en el propio USB**, tras expulsarlo y volver a conectarlo.
 - [ ] Imagen de vuelta atrás preparada: solo la partición `customer` original.
@@ -115,17 +113,25 @@ macOS:    shasum -a 256 /Volumes/USB/ChituUpgrade.bin
 **No dejes `ChituUpgrade.bin` en un USB conectado a la impresora.** Se instalaría al encenderla. Tras una
 grabación, retira el USB cuando la impresora haya arrancado.
 
+## Sin abrir la impresora
+
+Todo puede hacerse por el USB. El puerto serie solo añade diagnóstico: sin él, si la impresora no
+arrancara y tampoco leyera el USB, habría que abrirla o cambiar la placa.
+
+Si se abre, antes de conectar un adaptador hay que localizar GND, TX y RX y medir que sean 3,3 V.
+
 ## Orden de las pruebas
 
 Cada paso debe salir bien antes del siguiente.
 
-1. **Escuchar.** Leer un arranque normal por el puerto serie. No cambia nada.
+1. **[Prueba del USB](prueba-usb.md).** No graba nada.
 2. **Ensayar la vuelta atrás.** Grabar la partición `customer` original sobre sí misma. Prueba el
    método sin introducir código nuevo.
 3. **Observador sin imprimir.** Un arranque, comprobar pantalla y menús, y apagar.
 4. **Segundo arranque.** Confirmar que vuelve a iniciar sin el módulo.
 5. **Impresión en vacío,** con la luz UV tapada, sin resina y revisando antes que Z no pueda chocar.
-6. **Recoger el registro** y compararlo con la simulación.
+6. **Recoger el registro.** Con la impresora encendida, conectar un pendrive con una carpeta vacía llamada
+   `observador`, esperar un minuto y comprobar en el PC que contiene `LISTO.txt`.
 
 El paso 2 ya graba en la impresora: es el primero con riesgo real.
 
@@ -134,7 +140,7 @@ El paso 2 ya graba en la impresora: es el primero con riesgo real.
 | Síntoma | Qué hacer |
 |---|---|
 | Arranca, pero algo va mal | Apagar y encender: arranca sin el módulo |
-| Se queda en el logotipo | Leer el puerto serie. Después, imagen de vuelta atrás por USB |
+| Se queda en el logotipo | Imagen de vuelta atrás por USB |
 | Pantalla negra, hay mensajes por el puerto serie | El cargador vive: guardar los mensajes y probar la vuelta atrás |
 | Lo anterior no funciona | Firmware oficial completo, verificado. Último recurso: reescribe el cargador y borra los ajustes |
 | Ni pantalla ni mensajes | Revisar conexiones. Puede haberse dañado el cargador: haría falta un programador externo o cambiar la placa |
@@ -158,5 +164,4 @@ No desconectar durante una grabación. No repetir intentos a ciegas: guardar ant
     como «Saturn 3 / 3 Ultra». No encaja: parece llevar un microcontrolador y no se ve Wi-Fi.
     Probablemente sea la de la Saturn 3 normal.
 - Localizar el puerto serie en la 3DS005: las fotos no permiten leer las etiquetas de sus pines.
-- Decidir cómo sacar el registro, que se pierde al apagar.
 - Saber si hay varias revisiones de placa con la V1.6.0.

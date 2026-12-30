@@ -48,6 +48,48 @@ class Arranque(unittest.TestCase):
         self.assertEqual(self.encender(), [f"modulo={self.modulo} marca=no"])
         self.assertEqual(self.encender(), ["modulo= marca=no"])
 
+    def test_la_copia_solo_se_lanza_con_el_modulo(self):
+        aviso = self.d / "copia"
+        (self.c / "copiar_registro.sh").write_text(f'echo "$LD_PRELOAD" > "{aviso}"\n')
+        self.encender()
+        self.assertFalse(aviso.exists())
+        self.marca.touch()
+        self.encender()
+        time.sleep(0.5)
+        self.assertEqual(aviso.read_text(), "\n")
+
+    def test_copia_del_registro(self):
+        registro = self.d / "observador.csv"
+        usb, otro = self.d / "media/sda1", self.d / "media/sdb1"
+        for x in (usb, otro):
+            (x / "observador").mkdir(parents=True)
+        (otro / "sin_montar").touch()
+        g = self.d / "copiar.sh"
+        g.write_text('mountpoint() { [ ! -e "$2/sin_montar" ]; }\nfsync() { [ -f "$1" ]; }\nsync() { :; }\n'
+                     + (GUION.parent / "copiar_registro.sh").read_text().replace("/media/", f"{self.d}/media/")
+                     .replace("/tmp/observador.csv", str(registro)).replace("sleep 5", "sleep 0.1"))
+        p = subprocess.Popen([*self.interprete, str(g)])
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        listo, copia = usb / "observador/LISTO.txt", usb / "observador/observador.csv"
+
+        def esperar():
+            fin = time.time() + 10
+            while time.time() < fin and not (listo.exists() and listo.stat().st_size):
+                time.sleep(0.02)
+        time.sleep(0.4)
+        self.assertFalse(listo.exists())  # aún no hay registro
+        registro.write_text("uno\n")
+        esperar()
+        self.assertEqual(copia.read_text(), "uno\n")
+        registro.write_text("dos\n")
+        time.sleep(0.5)
+        self.assertEqual(copia.read_text(), "uno\n")
+        listo.unlink()
+        esperar()
+        self.assertEqual(copia.read_text(), "dos\n")
+        self.assertEqual(list((otro / "observador").iterdir()), [])
+
     def test_modulo_ausente_o_vacio(self):
         for preparar in (lambda: self.modulo.write_bytes(b""), self.modulo.unlink):
             self.marca.touch()

@@ -11,6 +11,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
+from imagen_prueba_usb import construir_prueba
 from imagen_vuelta_atras import TAM_GUION, ErrorImagen, construir, leer_guion, partes_customer
 
 FIRMWARE = os.environ.get("SATURN_FIRMWARE")
@@ -55,6 +56,12 @@ class Constructor(unittest.TestCase):
         d = self.datos.replace(b"customer 0x2000 ", b"rootfs 0x200000 ")
         with self.assertRaises(ErrorImagen):
             partes_customer(d)
+
+
+class PruebaUsb(unittest.TestCase):
+    def test_solo_ordenes_inofensivas(self):
+        ordenes = {x.split()[0] for x in leer_guion(construir_prueba()).splitlines() if x and x[0] not in "#%"}
+        self.assertEqual(ordenes, {"fatload", "crc32", "cmp.l", "bootframebuffer", "fin_de_la_prueba"})
 
 
 @unittest.skipUnless(FIRMWARE, "falta SATURN_FIRMWARE")
@@ -129,6 +136,20 @@ class CargadorReal(ConFirmware):
                 return super().orden(nombre)
         e = Inestable(extraer_uboot(self.oficial), self.imagen)
         self.assertEqual((e.usbstar(), len(e.grabaciones)), (False, 0))
+
+    def test_prueba_usb_no_graba_y_avisa(self):
+        ok, e = self.arrancar(construir_prueba())
+        self.assertEqual((ok, len(e.grabaciones)), (False, 0))
+        self.assertFalse({"saveenv", "reset"} & set(e.ordenes))
+        self.assertIn("Unknown command '%s' - try 'help'\n", e.mensajes)
+        self.assertEqual(e.pantalla()[2][:3], b"\xff" * 3)  # fondo blanco del aviso
+
+    def test_prueba_usb_danada_no_avisa(self):
+        d = bytearray(construir_prueba())
+        d[TAM_GUION + 1234567] ^= 1
+        ok, e = self.arrancar(bytes(d))
+        self.assertEqual((ok, len(e.grabaciones)), (False, 0))
+        self.assertNotEqual(e.pantalla()[2][:3], b"\xff" * 3)
 
     def test_el_oficial_danado_si_graba(self):
         """Demuestra que `crccheck` no protege en esta impresora."""

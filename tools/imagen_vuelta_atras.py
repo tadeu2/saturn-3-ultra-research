@@ -50,29 +50,40 @@ def partes_customer(datos):
     return partes
 
 
-def construir(datos, sha=SHA_OFICIAL):
-    if hashlib.sha256(datos).hexdigest() != sha:
-        raise ErrorImagen(f"no es el ChituUpgrade.bin oficial {VERSION}, o está dañado")
-    guion = ["# <- this is for comment / total file size must be less than 4KB",
-             f"#upgrade_bin_version={VERSION}", "#upgrade_force=1", ""]
-    comprobar, grabar, cuerpo = [], ["ubi part UBI"], b""
-    for contenido, graba in partes_customer(datos):
+def empaquetar(contenidos):
+    """Devuelve (órdenes que cargan y verifican cada contenido, cuerpo del archivo)."""
+    ordenes, cuerpo = [], b""
+    for contenido in contenidos:
         n, pos = len(contenido), TAM_GUION + len(cuerpo)
         # El arranque calcula el CRC en RAM y `cmp` detiene el guion si no coincide.
         # `crccheck`, la orden que usa el oficial, no comprueba nada en esta impresora.
-        verificar = [f"fatload usb 0 {RAM:#x} $(UpgradeImage) {n + 8:#x} {pos:#x}",
-                     f"crc32 {RAM:#x} {n:#x} {RAM + n + 4:#x}",
-                     f"cmp.l {RAM + n:#x} {RAM + n + 4:#x} 1"]
-        comprobar += verificar
-        grabar += [*verificar, graba]
+        ordenes.append([f"fatload usb 0 {RAM:#x} $(UpgradeImage) {n + 8:#x} {pos:#x}",
+                        f"crc32 {RAM:#x} {n:#x} {RAM + n + 4:#x}",
+                        f"cmp.l {RAM + n:#x} {RAM + n + 4:#x} 1"])
         cuerpo += contenido + zlib.crc32(contenido).to_bytes(4, "little") + bytes(4)
         cuerpo += b"\xff" * (-len(cuerpo) % ALINEA)
-    guion += ["# Comprobar todo antes de grabar", *comprobar, "", "# Grabar customer", *grabar, "",
-              "% <- this is end of script symbol", ""]
+    return ordenes, cuerpo
+
+
+def montar(lineas, cuerpo):
+    guion = ["# <- this is for comment / total file size must be less than 4KB",
+             f"#upgrade_bin_version={VERSION}", "#upgrade_force=1", "", *lineas, "",
+             "% <- this is end of script symbol", ""]
     texto = "\n".join(guion).encode("ascii")
     if len(texto) >= 4096:
         raise ErrorImagen("el guion es demasiado largo")
     return texto.ljust(TAM_GUION, b"\xff") + cuerpo + b"12345678" + texto[:16]
+
+
+def construir(datos, sha=SHA_OFICIAL):
+    if hashlib.sha256(datos).hexdigest() != sha:
+        raise ErrorImagen(f"no es el ChituUpgrade.bin oficial {VERSION}, o está dañado")
+    partes = partes_customer(datos)
+    verificar, cuerpo = empaquetar([contenido for contenido, _ in partes])
+    lineas = ["# Comprobar todo antes de grabar", *sum(verificar, []), "", "# Grabar customer", "ubi part UBI"]
+    for ordenes, (_, graba) in zip(verificar, partes):
+        lineas += [*ordenes, graba]
+    return montar(lineas, cuerpo)
 
 
 def main():

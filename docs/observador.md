@@ -47,9 +47,11 @@ sin ejecutarlo, que todas las funciones que necesita existen en las 51 bibliotec
 
 - Funcionamiento con el `chitu` auténtico y con el hardware.
 - Cuánto tiempo añade a cada llamada en la impresora.
-- Cómo sacar el registro de la impresora. La carga está resuelta con el [arranque de un solo intento](instalacion-y-recuperacion.md#un-solo-intento).
 
 ## Leer el registro
+
+Se carga con el [arranque de un solo intento](instalacion-y-recuperacion.md#un-solo-intento), que también lanza
+[`copiar_registro.sh`](../arranque/copiar_registro.sh) para copiarlo a un pendrive.
 
 `python3 tools/leer_registro.py observador.csv`
 
