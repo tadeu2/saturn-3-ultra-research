@@ -12,6 +12,7 @@ con un enfoque inspirado en [OrbitOS](https://github.com/Patrykvel/Elegoo-Saturn
 - [Simulación del test de resina](docs/test-de-resina.md)
 - [Módulo observador](docs/observador.md)
 - [Prueba del USB sin grabar](docs/prueba-usb.md)
+- [El menú de la impresora y la maqueta del test](docs/menu.md)
 - [Plan de instalación y recuperación](docs/instalacion-y-recuperacion.md)
 - [Plan de trabajo](docs/plan.md)
 
